@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>終極專注力與視覺反應測驗</title>
+    <!-- 引入 Tailwind CSS 進行快速排版與無害科技感介面設計 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* 自訂字體與基礎設定 */
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+
+        body {
+            font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+
+        /* 第二關：極小旋轉圓環動畫 */
+        @keyframes slowSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .spinner-ring {
+            animation: slowSpin 3s linear infinite;
+        }
+
+        /* 第二關：微妙的電視雪花/雜訊背景 */
+        .noise-bg {
+            background-color: #1f242b;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 0),
+                              radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 0);
+            background-size: 24px 24px, 16px 16px;
+            background-position: 0 0, 12px 12px;
+        }
+
+        /* 驚嚇瞬間：劇烈震動 */
+        @keyframes violentShake {
+            0% { transform: translate(0, 0) scale(1.05) rotate(0deg); }
+            10% { transform: translate(-25px, -18px) scale(1.12) rotate(-3deg); }
+            20% { transform: translate(28px, 14px) scale(1.08) rotate(3deg); }
+            30% { transform: translate(-22px, 24px) scale(1.15) rotate(-2deg); }
+            40% { transform: translate(24px, -22px) scale(1.1) rotate(4deg); }
+            50% { transform: translate(-30px, 8px) scale(1.18) rotate(-4deg); }
+            60% { transform: translate(20px, -26px) scale(1.12) rotate(2deg); }
+            70% { transform: translate(-18px, 20px) scale(1.16) rotate(-3deg); }
+            80% { transform: translate(26px, 12px) scale(1.1) rotate(3deg); }
+            90% { transform: translate(-14px, -16px) scale(1.14) rotate(-1deg); }
+            100% { transform: translate(0, 0) scale(1.05) rotate(0deg); }
+        }
+
+        /* 驚嚇瞬間：高對比紅白黑頻閃 */
+        @keyframes horrorStrobe {
+            0%, 100% { background-color: #000000; filter: invert(0) contrast(200%); }
+            15% { background-color: #ffffff; filter: invert(1) contrast(250%); }
+            30% { background-color: #b91c1c; filter: invert(0) contrast(300%) saturate(200%); }
+            45% { background-color: #000000; filter: invert(0) contrast(220%); }
+            60% { background-color: #ffffff; filter: invert(1) contrast(280%); }
+            75% { background-color: #dc2626; filter: invert(0) contrast(300%); }
+            90% { background-color: #000000; filter: invert(0) contrast(200%); }
+        }
+
+        /* 驚嚇鬼臉彈出放大動畫 */
+        @keyframes scarePop {
+            0% { transform: scale(0.15); opacity: 0.4; }
+            8% { transform: scale(1.25); opacity: 1; }
+            100% { transform: scale(1.42); opacity: 1; }
+        }
+
+        .scare-active {
+            animation: violentShake 0.12s infinite, horrorStrobe 0.14s infinite;
+        }
+
+        .scare-face-pop {
+            animation: scarePop 1.2s cubic-bezier(0.1, 0.9, 0.2, 1) forwards;
+        }
+
+        /* 目標小紅點點擊提示波紋 */
+        @keyframes dotPulse {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6); }
+            70% { box-shadow: 0 0 0 14px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        .target-dot {
+            animation: dotPulse 1.5s infinite;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 h-screen w-screen relative overflow-hidden">
+
+    <!-- 右上角靜音開關（方便使用者測試時隨時調整） -->
+    <button id="muteBtn" aria-label="切換靜音" title="切換靜音"
+        class="fixed top-4 right-4 z-50 p-2.5 rounded-full bg-white/80 hover:bg-white text-slate-600 hover:text-slate-900 shadow-md border border-slate-200 backdrop-blur transition-all duration-200">
+        <!-- 聲音開啟圖示 -->
+        <svg id="iconSoundOn" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+        </svg>
+        <!-- 靜音圖示 -->
+        <svg id="iconSoundOff" class="w-5 h-5 hidden text-red-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+        </svg>
+    </button>
+
+    <!-- 畫面 1：偽裝首頁（乾淨、專業、無害的藍白科技感） -->
+    <section id="screenIntro" class="h-full w-full flex flex-col items-center justify-center px-6 bg-gradient-to-br from-sky-50 via-white to-blue-50">
+        <div class="max-w-lg w-full bg-white rounded-3xl shadow-xl shadow-blue-100/80 border border-blue-100 p-8 sm:p-10 text-center">
+            <!-- 專業感圖示 -->
+            <div class="mx-auto w-16 h-16 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-lg shadow-blue-200 mb-6">
+                <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                </svg>
+            </div>
+
+            <div class="inline-block px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold tracking-wider mb-4">
+                視覺神經與專注力評估 v2.4
+            </div>
+
+            <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight mb-4">
+                終極專注力與視覺反應測驗
+            </h1>
+
+            <p class="text-slate-600 text-base sm:text-lg leading-relaxed mb-8">
+                請戴上耳機，並仔細盯著螢幕中央的紅點，在 3 秒內完成測試。
+            </p>
+
+            <!-- 建議提示標籤 -->
+            <div class="flex flex-wrap justify-center gap-2 text-xs text-slate-500 mb-8">
+                <span class="px-3 py-1.5 rounded-full bg-slate-100 flex items-center gap-1.5">
+                    <span>🎧</span> 建議配戴耳機
+                </span>
+                <span class="px-3 py-1.5 rounded-full bg-slate-100 flex items-center gap-1.5">
+                    <span>🎯</span> 需點擊 3 次目標
+                </span>
+                <span class="px-3 py-1.5 rounded-full bg-slate-100 flex items-center gap-1.5">
+                    <span>⏱️</span> 約 15 秒完成
+                </span>
+            </div>
+
+            <button id="startBtn"
+                class="w-full py-4 px-6 rounded-2xl bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-semibold text-lg shadow-lg shadow-blue-200 transition-all duration-150 cursor-pointer">
+                開始測試
+            </button>
+
+            <p class="text-xs text-slate-400 mt-5">
+                點擊開始即代表系統將啟用音訊提示與視覺校準
+            </p>
+        </div>
+    </section>
+
+    <!-- 畫面 2：第一關（假裝正常的點擊互動） -->
+    <section id="screenStage1" class="hidden h-full w-full relative bg-gradient-to-b from-slate-50 to-blue-50/40">
+        <!-- 頂部進度條與說明 -->
+        <div class="fixed top-6 left-1/2 -translate-x-1/2 w-[90%] max-w-md bg-white/90 backdrop-blur rounded-2xl px-5 py-3 shadow-sm border border-slate-200 text-center z-20">
+            <div class="flex items-center justify-between text-xs font-medium text-slate-500 mb-2">
+                <span>階段 1：視覺追蹤校準</span>
+                <span id="clickProgressText" class="text-blue-600 font-bold">0 / 3</span>
+            </div>
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div id="progressBar" class="h-full bg-blue-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <p class="text-sm text-slate-700 mt-2 font-medium">請快速點擊移動中的紅色圓點</p>
+        </div>
+
+        <!-- 移動中的紅色目標圓點 -->
+        <button id="targetDot" aria-label="紅色目標圓點"
+            class="target-dot absolute w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-red-500 hover:bg-red-600 border-4 border-white shadow-lg cursor-pointer transition-all duration-700 ease-in-out z-10"
+            style="left: 50%; top: 55%; transform: translate(-50%, -50%);">
+        </button>
+    </section>
+
+    <!-- 畫面 3：第二關（螢幕變暗、營造專注氣氛，誘導把臉靠近） -->
+    <section id="screenStage2" class="hidden h-full w-full noise-bg flex flex-col items-center justify-center px-6 text-center transition-colors duration-1000 relative">
+        <div class="max-w-md">
+            <p class="text-slate-300 text-lg sm:text-xl font-medium leading-relaxed mb-10 tracking-wide">
+                非常好！最後一關：<br>
+                請把臉靠近螢幕，找出隱藏在中央的微小數字...
+            </p>
+        </div>
+
+        <!-- 中央感應區域：滑鼠移到中央或凝視約 2.5 秒後觸發驚嚇 -->
+        <div id="focusCenter" class="relative w-36 h-36 flex items-center justify-center cursor-crosshair">
+            <!-- 極小的旋轉圓環 -->
+            <div class="spinner-ring w-10 h-10 rounded-full border-2 border-slate-600/60 border-t-slate-300/80"></div>
+            <!-- 中央幾乎看不見的微小點 -->
+            <span class="absolute text-[9px] text-slate-500/40 font-mono">?</span>
+        </div>
+
+        <p class="text-slate-500/70 text-xs mt-12 tracking-widest">
+            正在進行高解析度視網膜對焦，請保持專注勿眨眼...
+        </p>
+    </section>
+
+    <!-- 畫面 4：驚嚇觸發層（Jumpscare SVG + 劇烈震動 + 紅白黑頻閃） -->
+    <section id="screenScare" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black overflow-hidden">
+        <!-- 內嵌高精度扭曲黑白高對比鬼臉 SVG -->
+        <div id="scareFaceWrap" class="w-full h-full flex items-center justify-center">
+            <svg viewBox="0 0 600 600" class="w-[95vmin] h-[95vmin] drop-shadow-[0_0_40px_rgba(255,0,0,0.9)]" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <radialGradient id="faceGrad" cx="50%" cy="45%" r="55%">
+                        <stop offset="0%" stop-color="#ffffff"/>
+                        <stop offset="55%" stop-color="#d4d4d4"/>
+                        <stop offset="88%" stop-color="#262626"/>
+                        <stop offset="100%" stop-color="#000000"/>
+                    </radialGradient>
+                    <radialGradient id="eyeSocket" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#000000"/>
+                        <stop offset="75%" stop-color="#0a0a0a"/>
+                        <stop offset="100%" stop-color="#3f3f46"/>
+                    </radialGradient>
+                    <filter id="distort">
+                        <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" result="noise"/>
+                        <feDisplacementMap in="SourceGraphic" in2="noise" scale="14" xChannelSelector="R" yChannelSelector="G"/>
+                    </filter>
+                </defs>
+
+                <!-- 背景放射裂紋 -->
+                <g stroke="#000000" stroke-width="5" opacity="0.9">
+                    <path d="M300 300 L20 40 M300 300 L580 50 M300 300 L10 340 M300 300 L590 310 M300 300 L90 590 M300 300 L520 580"/>
+                </g>
+
+                <!-- 扭曲蒼白的頭骨臉型 -->
+                <g filter="url(#distort)">
+                    <path d="M300 28 C165 28 95 135 98 285 C101 415 152 552 300 572 C448 552 499 415 502 285 C505 135 435 28 300 28 Z"
+                          fill="url(#faceGrad)" stroke="#000000" stroke-width="14"/>
+
+                    <!-- 額頭裂紋與陰影血管 -->
+                    <path d="M295 45 L282 108 L306 140 L289 195" fill="none" stroke="#000000" stroke-width="6" stroke-linecap="round"/>
+                    <path d="M185 88 L215 135 L198 168" fill="none" stroke="#171717" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M412 95 L380 142 L398 175" fill="none" stroke="#171717" stroke-width="4" stroke-linecap="round"/>
+
+                    <!-- 左眼：極大空洞黑色眼窩 + 微小針尖瞳孔 -->
+                    <path d="M138 228 C142 162 248 158 265 225 C272 268 232 305 188 296 C148 288 135 258 138 228 Z"
+                          fill="url(#eyeSocket)" stroke="#000000" stroke-width="10"/>
+                    <circle cx="204" cy="232" r="9" fill="#ffffff"/>
+                    <circle cx="204" cy="232" r="3" fill="#ff0000"/>
+                    <!-- 眼角流下的黑淚痕 -->
+                    <path d="M178 292 L168 368 M218 294 L224 385" stroke="#000000" stroke-width="8" stroke-linecap="round"/>
+
+                    <!-- 右眼：不對稱扭曲空洞眼窩 -->
+                    <path d="M335 218 C355 148 468 162 465 232 C462 278 422 308 372 294 C338 284 326 248 335 218 Z"
+                          fill="url(#eyeSocket)" stroke="#000000" stroke-width="10"/>
+                    <circle cx="398" cy="226" r="10" fill="#ffffff"/>
+                    <circle cx="398" cy="226" r="3.5" fill="#ff0000"/>
+                    <path d="M378 292 L370 390 M422 288 L434 360" stroke="#000000" stroke-width="8" stroke-linecap="round"/>
+
+                    <!-- 腐爛凹陷的鼻孔 -->
+                    <path d="M286 305 L268 348 L294 342 Z" fill="#000000"/>
+                    <path d="M314 305 L334 346 L306 340 Z" fill="#000000"/>
+
+                    <!-- 極度張大的扭曲恐怖嘴巴 -->
+                    <path d="M168 398 C215 362 385 362 436 392 C456 468 418 558 302 560 C186 562 146 472 168 398 Z"
+                          fill="#000000" stroke="#000000" stroke-width="12"/>
+
+                    <!-- 上排不規則尖銳利齒 -->
+                    <path d="M192 388 L206 438 L224 385 L242 446 L264 382 L286 442 L308 380 L330 448 L352 382 L374 440 L396 386 L412 432"
+                          fill="#ffffff" stroke="#000000" stroke-width="3"/>
+
+                    <!-- 下排尖銳利齒 -->
+                    <path d="M198 522 L214 478 L236 532 L258 476 L282 536 L306 474 L330 534 L354 478 L378 528 L398 482"
+                          fill="#e5e5e5" stroke="#000000" stroke-width="3"/>
+
+                    <!-- 嘴部深處紅黑血絲 -->
+                    <path d="M240 460 Q300 495 360 458" fill="none" stroke="#991b1b" stroke-width="9" stroke-linecap="round"/>
+                </g>
+            </svg>
+        </div>
+    </section>
+
+    <!-- 畫面 5：驚嚇後的結尾畫面 -->
+    <section id="screenResult" class="hidden h-full w-full flex flex-col items-center justify-center px-6 bg-slate-950 text-white text-center">
+        <div class="max-w-md w-full bg-slate-900 border border-slate-800 rounded-3xl p-8 sm:p-10 shadow-2xl">
+            <div class="text-5xl mb-5">😈</div>
+            <h2 class="text-3xl sm:text-4xl font-black tracking-tight mb-4 text-white">
+                嚇到了嗎？哈哈！
+            </h2>
+            <p class="text-slate-400 text-sm sm:text-base mb-8">
+                心臟還好嗎？你的反應速度看起來「非常快」喔！
+            </p>
+
+            <div class="flex flex-col gap-3">
+                <button id="replayScareBtn"
+                    class="w-full py-3.5 px-6 rounded-2xl bg-red-600 hover:bg-red-700 active:scale-[0.98] text-white font-semibold text-base shadow-lg shadow-red-900/40 transition-all cursor-pointer">
+                    再嚇一次
+                </button>
+                <button id="resetHomeBtn"
+                    class="w-full py-3.5 px-6 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-[0.98] text-slate-200 font-semibold text-base border border-slate-700 transition-all cursor-pointer">
+                    重新偽裝（返回首頁）
+                </button>
+            </div>
+
+            <p class="text-xs text-slate-500 mt-7">
+                此頁面為無害惡作劇演示，純前端音效與動畫。
+            </p>
+        </div>
+    </section>
+
+    <script>
+        // ============================
+        // DOM 元素取得
+        // ============================
+        const screenIntro = document.getElementById('screenIntro');
+        const screenStage1 = document.getElementById('screenStage1');
+        const screenStage2 = document.getElementById('screenStage2');
+        const screenScare = document.getElementById('screenScare');
+        const screenResult = document.getElementById('screenResult');
+        const scareFaceWrap = document.getElementById('scareFaceWrap');
+
+        const startBtn = document.getElementById('startBtn');
+        const targetDot = document.getElementById('targetDot');
+        const clickProgressText = document.getElementById('clickProgressText');
+        const progressBar = document.getElementById('progressBar');
+        const focusCenter = document.getElementById('focusCenter');
+        const replayScareBtn = document.getElementById('replayScareBtn');
+        const resetHomeBtn = document.getElementById('resetHomeBtn');
+
+        const muteBtn = document.getElementById('muteBtn');
+        const iconSoundOn = document.getElementById('iconSoundOn');
+        const iconSoundOff = document.getElementById('iconSoundOff');
+
+        // ============================
+        // 狀態變數與 Web Audio API
+        // ============================
+        let audioCtx = null;
+        let isMuted = false;
+        let clickCount = 0;
+        let moveDotInterval = null;
+        let scareTimer = null;
+        let hasScared = false;
+
+        /**
+         * 初始化 / 解鎖 Web Audio API
+         */
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+        }
+
+        /**
+         * 切換靜音狀態
+         */
+        function toggleMute() {
+            isMuted = !isMuted;
+            if (isMuted) {
+                iconSoundOn.classList.add('hidden');
+                iconSoundOff.classList.remove('hidden');
+            } else {
+                iconSoundOn.classList.remove('hidden');
+                iconSoundOff.classList.add('hidden');
+                initAudio();
+            }
+        }
+        muteBtn.addEventListener('click', toggleMute);
+
+        /**
+         * 播放第一關清脆的「叮」聲（Web Audio API 合成）
+         */
+        function playDingSound() {
+            if (isMuted) return;
+            initAudio();
+            if (!audioCtx) return;
+
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(1046.5, now); // C6 高音
+            osc.frequency.exponentialRampToValueAtTime(1567.98, now + 0.08); // G6
+
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(0.28, now + 0.01);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc.start(now);
+            osc.stop(now + 0.36);
+        }
+
+        /**
+         * 播放驚嚇音效：尖銳不和諧高頻尖叫聲 + 低頻轟鳴雜訊（持續約 1.5 秒）
+         */
+        function playJumpscareSound() {
+            if (isMuted) return;
+            initAudio();
+            if (!audioCtx) return;
+
+            const now = audioCtx.currentTime;
+            const duration = 1.5;
+
+            // 主音量控制
+            const masterGain = audioCtx.createGain();
+            masterGain.gain.setValueAtTime(0.01, now);
+            masterGain.gain.linearRampToValueAtTime(0.85, now + 0.04);
+            masterGain.gain.setValueAtTime(0.85, now + 1.15);
+            masterGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+            masterGain.connect(audioCtx.destination);
+
+            // 1. 多組不和諧高頻鋸齒波 / 方波製造尖叫撕裂感
+            const screamFreqs = [880, 1185, 1620, 2110];
+            screamFreqs.forEach((freq, idx) => {
+                const osc = audioCtx.createOscillator();
+                osc.type = idx % 2 === 0 ? 'sawtooth' : 'square';
+                osc.frequency.setValueAtTime(freq, now);
+                osc.frequency.linearRampToValueAtTime(freq * 1.45, now + 0.25);
+                osc.frequency.linearRampToValueAtTime(freq * 0.72, now + 1.0);
+                osc.frequency.linearRampToValueAtTime(freq * 1.2, now + duration);
+
+                const g = audioCtx.createGain();
+                g.gain.setValueAtTime(0.22, now);
+                osc.connect(g);
+                g.connect(masterGain);
+
+                osc.start(now);
+                osc.stop(now + duration);
+            });
+
+            // 2. 低頻轟鳴衝擊波
+            const subOsc = audioCtx.createOscillator();
+            subOsc.type = 'sawtooth';
+            subOsc.frequency.setValueAtTime(110, now);
+            subOsc.frequency.exponentialRampToValueAtTime(38, now + duration);
+
+            const subGain = audioCtx.createGain();
+            subGain.gain.setValueAtTime(0.55, now);
+            subOsc.connect(subGain);
+            subGain.connect(masterGain);
+
+            subOsc.start(now);
+            subOsc.stop(now + duration);
+
+            // 3. 白雜訊爆裂音效
+            const bufferSize = Math.floor(audioCtx.sampleRate * duration);
+            const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const output = noiseBuffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                output[i] = Math.random() * 2 - 1;
+            }
+
+            const whiteNoise = audioCtx.createBufferSource();
+            whiteNoise.buffer = noiseBuffer;
+
+            const noiseFilter = audioCtx.createBiquadFilter();
+            noiseFilter.type = 'bandpass';
+            noiseFilter.frequency.setValueAtTime(1400, now);
+            noiseFilter.Q.setValueAtTime(0.8, now);
+
+            const noiseGain = audioCtx.createGain();
+            noiseGain.gain.setValueAtTime(0.65, now);
+
+            whiteNoise.connect(noiseFilter);
+            noiseFilter.connect(noiseGain);
+            noiseGain.connect(masterGain);
+
+            whiteNoise.start(now);
+            whiteNoise.stop(now + duration);
+        }
+
+        // ============================
+        // 畫面切換輔助函式
+        // ============================
+        function showScreen(target) {
+            [screenIntro, screenStage1, screenStage2, screenScare, screenResult].forEach(el => {
+                el.classList.add('hidden');
+            });
+            target.classList.remove('hidden');
+        }
+
+        /**
+         * 隨機移動第一關的小紅點（避開邊緣與頂部文字區）
+         */
+        function moveTargetDot() {
+            const minX = 18;
+            const maxX = 82;
+            const minY = 30;
+            const maxY = 82;
+            const randX = minX + Math.random() * (maxX - minX);
+            const randY = minY + Math.random() * (maxY - minY);
+            targetDot.style.left = `${randX}%`;
+            targetDot.style.top = `${randY}%`;
+        }
+
+        /**
+         * 進入第一關
+         */
+        function startStage1() {
+            initAudio();
+            clickCount = 0;
+            hasScared = false;
+            clickProgressText.textContent = '0 / 3';
+            progressBar.style.width = '0%';
+
+            showScreen(screenStage1);
+            moveTargetDot();
+
+            clearInterval(moveDotInterval);
+            moveDotInterval = setInterval(moveTargetDot, 1650);
+        }
+
+        /**
+         * 進入第二關（營造專注氣氛）
+         */
+        function startStage2() {
+            clearInterval(moveDotInterval);
+            showScreen(screenStage2);
+
+            // 凝視約 2.5 秒後自動觸發驚嚇
+            clearTimeout(scareTimer);
+            scareTimer = setTimeout(() => {
+                triggerJumpscare();
+            }, 2500);
+        }
+
+        /**
+         * 觸發驚嚇 Jumpscare（閃爍震動 1.2 秒後進入結尾畫面）
+         */
+        function triggerJumpscare() {
+            if (hasScared) return;
+            hasScared = true;
+            clearTimeout(scareTimer);
+
+            showScreen(screenScare);
+            // 重新觸發動畫
+            screenScare.classList.remove('scare-active');
+            scareFaceWrap.classList.remove('scare-face-pop');
+            void screenScare.offsetWidth;
+            screenScare.classList.add('scare-active');
+            scareFaceWrap.classList.add('scare-face-pop');
+
+            playJumpscareSound();
+
+            // 1.2 秒後停止頻閃與震動，恢復平靜結尾畫面
+            setTimeout(() => {
+                screenScare.classList.remove('scare-active');
+                scareFaceWrap.classList.remove('scare-face-pop');
+                showScreen(screenResult);
+            }, 1200);
+        }
+
+        // ============================
+        // 事件綁定
+        // ============================
+        startBtn.addEventListener('click', startStage1);
+
+        targetDot.addEventListener('click', () => {
+            playDingSound();
+            clickCount += 1;
+            clickProgressText.textContent = `${clickCount} / 3`;
+            progressBar.style.width = `${(clickCount / 3) * 100}%`;
+
+            if (clickCount >= 3) {
+                setTimeout(startStage2, 220);
+            } else {
+                moveTargetDot();
+            }
+        });
+
+        // 在第二關如果使用者把滑鼠移到中央，稍微縮短延遲並瞬間觸發驚嚇
+        focusCenter.addEventListener('mouseenter', () => {
+            if (!screenStage2.classList.contains('hidden') && !hasScared) {
+                clearTimeout(scareTimer);
+                scareTimer = setTimeout(triggerJumpscare, 450);
+            }
+        });
+
+        replayScareBtn.addEventListener('click', () => {
+            hasScared = false;
+            triggerJumpscare();
+        });
+
+        resetHomeBtn.addEventListener('click', () => {
+            clearInterval(moveDotInterval);
+            clearTimeout(scareTimer);
+            hasScared = false;
+            showScreen(screenIntro);
+        });
+    </script>
+</body>
+</html>
